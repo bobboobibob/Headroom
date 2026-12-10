@@ -2,75 +2,80 @@
 
 # Headroom
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[简体中文](README.md) · [English](README.en.md)
 
-See how much AI quota you have left and when it resets, right in your Mac’s menu bar.
+在 Mac 菜单栏查看 AI 工具的剩余额度和重置时间。
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-555) ![Liquid Glass](https://img.shields.io/badge/Liquid_Glass-macOS_26%2B-7669ab) ![Swift 6](https://img.shields.io/badge/Swift-6-e35932) [![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE) [![CI](https://github.com/bobboobibob/Headroom/actions/workflows/ci.yml/badge.svg)](https://github.com/bobboobibob/Headroom/actions/workflows/ci.yml)
 
-![Headroom usage panel in light and dark appearances, showing synthetic usage](docs/images/showcase.png)
+![使用合成用量数据的 Headroom 浅色与深色面板](docs/images/showcase.png)
 
-<details><summary>Light and dark settings windows</summary>
+<details><summary>查看浅色与深色设置窗口</summary>
 
-![Light and dark settings windows](docs/images/settings.png)
+![查看浅色与深色设置窗口](docs/images/settings.png)
 
 </details>
 
-## What you can see
+## 功能
 
-- Pin up to three quota windows, including two windows from the same provider. Click an item to open its panel or hover to see a summary.
-- Explore token activity, estimated cost and upcoming resets when the data source provides them. Estimates may differ from your provider’s bill.
-- Match the system appearance or choose light or dark. The panel and settings use native Liquid Glass on macOS 26 and later, with support for Reduce Transparency and Increase Contrast.
+菜单栏可显示一至三项额度。点击即可打开对应面板，悬停可查看所选窗口、重置时间和其他已启用 Agent 的摘要。支持的数据源还会展示 Token 活动、估算成本与重置积分。估算金额可能与服务商账单有所差异。
 
-## Install
+在「设置 → 通用 → 基础设置 → 外观」选择跟随系统、浅色或深色。macOS 26 及以上使用原生 Liquid Glass；开启「降低透明度」时改用实色底板，「增强对比度」会加强文字、图表与卡片边缘。
 
-The [latest release](https://github.com/bobboobibob/Headroom/releases/latest) runs on Apple silicon Macs with macOS 14 or later. Download the DMG and drag Headroom to Applications, or unzip the ZIP and move the app there. To verify a download, compare its SHA-256 digest with the entry in `SHA256SUMS.txt` from the same release.
+## 安装
 
-The release is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch after you have verified your download, remove quarantine from the installed copy and open it:
+[最新版本](https://github.com/bobboobibob/Headroom/releases/latest) 支持 macOS 14 及以上的 Apple 芯片 Mac。打开 DMG，将 Headroom 拖入「应用程序」，或解压 ZIP 后将应用移入该目录。下载后可计算文件的 SHA-256，与同一版本的 `SHA256SUMS.txt` 核对。
+
+发布包采用 Ad-Hoc 签名，未经 Apple 公证。若首次打开时被 macOS 拦截，请先核对下载来源与校验和，然后移除已安装副本的隔离属性并启动：
 
 ```sh
 xattr -cr /Applications/Headroom.app
 open /Applications/Headroom.app
 ```
 
-**Build from source.** Install Xcode 26 or later and XcodeGen (`brew install xcodegen`). From the repository root run `./script/build_and_run.sh --verify` to build and launch a debug copy. Run `./scripts/install.sh` for a Release installation. Both default to ad-hoc signing. Optional local signing and test instructions are in [Contributing](CONTRIBUTING.md).
+**从源码构建。** 安装 Xcode 26 或更高版本以及 XcodeGen（`brew install xcodegen`）。在仓库根目录运行 `./script/build_and_run.sh --verify` 构建并启动调试版，或运行 `./scripts/install.sh` 安装 Release 版。默认使用 Ad-Hoc 签名。本地开发签名与测试步骤见[贡献指南](CONTRIBUTING.md)。
 
-## Supported agents
+## 自定义菜单栏
 
-| Agent | Usage source |
+右键菜单栏图标，选择「自定义菜单栏项…」，或从面板右上角齿轮进入「通用 → 菜单栏显示」。选择「图标 + 百分比」后，可添加已启用的厂商，为每项选择额度窗口，用上下箭头调整顺序。一个厂商也可以占两项，例如同时显示 Codex 的 5 小时和每周额度。关闭某个 Agent 会移除它的展示项。
+
+选择「自动」时，Antigravity 和 Gemini CLI 显示剩余比例最低的模型窗口，其他厂商显示主窗口。DeepSeek 显示账户余额。明确选定的窗口在加载中显示 `…`，数据缺失时显示 `--`。「仅图标」收束为一个图标，仍可悬停查看全部摘要。旧版本选中的厂商会在首次启动时自动迁入。
+
+## 数据来源
+
+| Agent | 额度与用量来源 |
 | --- | --- |
-| Codex | Local Codex app-server for quota windows, token history, credits and reset availability. |
-| Antigravity | agy CLI and local usage logs. Manual refresh can supplement model quotas from the desktop app when Accessibility permission is already granted. |
-| Claude Code | Local transcripts, account configuration and existing status-line quota snapshots. Token statistics can remain available after a window expires. |
-| DeepSeek | API key supplied in Settings, environment variable or local DSH login for account balance. |
-| Kimi Code | Chinese or international API key, with support for the local Chinese login cache. |
-| OpenCode Go | Explicit key, environment variable or local OpenCode login. |
-| Gemini CLI | OAuth access token supplied in Settings or local personal CLI login. |
-| GitHub Copilot CLI | Explicit token, environment variable or CLI Keychain entry. |
-| Cursor | Account cookie supplied in Settings or existing local desktop login. |
-| Devin | Explicit credential and organization ID. Desktop and CLI share quota. |
+| Codex | 本机 Codex app-server 提供的账户配额、Tokens 历史、积分及重置额度。可在网络代理页测试 Codex 的实际额度请求。 |
+| Antigravity | agy CLI 的账户用量与本地日志。手动刷新时，如果系统已有辅助功能授权，可从桌面应用的模型设置补读。 |
+| Claude Code | 本地转录、账户配置中的缓存额度及已有的状态栏快照。窗口过期或缺失时，可用的 Token 统计仍单独展示。 |
+| DeepSeek | 手动 API Key、环境变量或 DSH 登录配置，显示账户余额。 |
+| Kimi Code | 中国区或国际区 API Key，兼容中国区本地登录缓存。 |
+| OpenCode Go | 手动 Key、环境变量或本地 OpenCode 登录记录。 |
+| Gemini CLI | 手动 OAuth access token 或本地 Gemini CLI 的个人 OAuth 登录状态。 |
+| GitHub Copilot CLI | 手动 Token、环境变量或该 CLI 的钥匙串项目。 |
+| Cursor | 手动账户 Cookie 或本机 Cursor 登录状态。 |
+| Devin | 手动输入凭据和 Organization ID，桌面和 CLI 共用额度。 |
 
-## Menu bar and shortcuts
+首次启动启用 Codex、Antigravity、Claude Code。其他服务可在「设置 → Agent 接入」逐项开启。手动凭据保存在 Headroom 独立的 macOS 钥匙串项目中。后台刷新禁止弹出凭据授权对话框。隐私模式隐藏面板及菜单栏的用量数字。成本图为估算，实际账单以服务商为准。
 
-Right-click a menu bar item and select the customization command, or open **Settings → General**. Choose icon and percentage, assign each item a quota window, and reorder items using the arrows. Icon-only mode collapses the menu bar to one item. In automatic mode, Antigravity and Gemini CLI show the lowest remaining model window. DeepSeek shows a balance. A loading value appears as `…` and a missing value as `--`.
+## 面板操作
 
-| With the panel open | Action |
+| 操作 | 结果 |
 | --- | --- |
-| Click another menu bar item | Switch agent |
-| Click the current item or outside the panel | Close the panel |
-| Esc | Return from the reset page or close the panel |
-| ⌘R | Refresh the selected agent |
-| ⌘1–⌘9 | Select an agent by position |
-| ⌘, / ⌘Q | Open settings / quit |
+| 单击其他厂商的菜单栏展示项 | 在已打开的面板内切换 Agent |
+| 再点当前厂商或点击面板外 | 收起面板 |
+| Esc | 从重置页返回额度页，或关闭面板 |
+| ⌘R | 刷新当前 Agent |
+| ⌘1 至 ⌘9 | 按显示顺序切换 Agent |
+| ⌘, | 打开设置 |
+| ⌘Q | 退出 Headroom |
 
-## Privacy and account actions
+Codex 重置卡需在应用内再次确认。遇到结果未明的操作，重试会沿用同一次请求的标识。可在「设置 → 用量模块」禁用重置卡。Claude Code 的重置页提供命令复制。
 
-Codex, Antigravity and Claude Code are enabled by default. Enable other integrations individually in Settings. Manual credentials stay in Headroom’s macOS Keychain items. Background refresh does not prompt for credential access. Privacy mode hides usage figures. Headroom installs no shell hooks.
+## 隐私与许可
 
-The Codex reset card requires confirmation before consuming a reset credit. A retry after an uncertain result reuses the request identifier. Disable the card under Usage settings. The Claude Code reset page offers a command to copy. See the [security policy](SECURITY.md).
+Headroom 不安装 Shell Hook。各服务的联网查询与安全报告方式见[安全说明](SECURITY.md)。
 
-## License and credits
+额度适配器、用量面板、图表、票券动画及相关资源源自 [Duoasa/QuotaView，基线 `7c2bce1`](https://github.com/Duoasa/QuotaView/tree/7c2bce14f0fb5c750180c02480075b96524ef437)。本项目使用 [GPL-3.0-only 许可](LICENSE)，随应用保留 [Asta Sans 字体](App/Resources/Fonts/AstaSans-OFL.txt)、[品牌图标](App/Resources/ProviderIconNotices.txt)和 [Yams](App/Resources/YamsNotices.txt) 的声明。Headroom 为独立项目，与 OpenAI、Anthropic、Google、Cursor 等服务商无官方隶属关系。
 
-Headroom derives from [Duoasa/QuotaView at `7c2bce1`](https://github.com/Duoasa/QuotaView/tree/7c2bce14f0fb5c750180c02480075b96524ef437) and uses the [GPL-3.0-only license](LICENSE). The app includes notices for [Asta Sans](App/Resources/Fonts/AstaSans-OFL.txt), [provider artwork](App/Resources/ProviderIconNotices.txt) and [Yams](App/Resources/YamsNotices.txt). This independent project has no official affiliation with OpenAI, Anthropic, Google, Cursor or the other supported providers.
-
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[更新记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)

@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test HeadroomCore
+        run: swift test --package-path Packages/HeadroomCore -j 2
+      - name: Install XcodeGen
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Build and verify the arm64 release
+        run: |
+          xcodegen generate
+          xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project Headroom.xcodeproj -scheme Headroom -configuration Release -derivedDataPath build CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build
+          app=build/Build/Products/Release/Headroom.app
+          codesign --verify --deep --strict "$app"
+          codesign -dv "$app" 2>&1 | grep -Fx 'Signature=adhoc'
